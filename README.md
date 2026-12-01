@@ -63,8 +63,25 @@ Run `r` uses the seed `r` through `rng(r)` with the default MATLAB generator.
 `verify_reproduction.m` reruns part of the study and compares the final RMSE values with the published ones.
 GNU Octave generates different random numbers, so the published values are reproduced in MATLAB only.
 
+## Results of the study
+
+The `results` folder holds the outputs of every run reported in the paper, as CSV files:
+
+| File | Content |
+|---|---|
+| `Settings.csv` | agents, budget, iterations, coefficients and success tolerance of each case |
+| `Main_AllRuns.csv` | final RMSE, run time, evaluations to success and estimated parameters of all runs, seeds 1-30 |
+| `Fit_BestSolution.csv` | measured and calculated current and power at every measured point for the best run |
+| `IndependentSeeds_AllRuns.csv` | DESMACKO, MACKO and the tuned MACKO with seeds 31-60 |
+| `DoubleBudget_AllRuns.csv` | DESMACKO on the SDM and DDM with 1x and 2x the budget |
+| `Ablation_AllRuns.csv` | all variants of the ablation study |
+| `MACKO_Tuning_Coarse.csv`, `MACKO_Tuning_Fine.csv` | grid search of `beta1` and `beta2` for MACKO on the SDM |
+
+Parameters are in the order `[Iph, Isd, Rs, n, Rsh]`, or `[Iph, Isd1, Isd2, Rs, n1, n2, Rsh]` for the DDM, in A, ohm and dimensionless units.
+`FEsToSuccess` is empty (NaN) when a run did not reach the success level.
+
 ## Citation
 
 If you use this code, please cite:
 
-> M. A. Islam, Z. Musa, M. A. Ahmad, A. Flah, "A differential evolution-guided simplified multi-agent cubature Kalman optimizer for parameter estimation of photovoltaic cell and module models," *Results in Engineering* (under review).
+> M. A. Islam, Z. Musa, M. A. Ahmad, M. S. Jadin, A. Flah, "A differential evolution-guided simplified multi-agent cubature Kalman optimizer for parameter estimation of photovoltaic cell and module models," *Results in Engineering* (under review).
