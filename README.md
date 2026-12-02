@@ -80,6 +80,21 @@ The `results` folder holds the outputs of every run reported in the paper, as CS
 Parameters are in the order `[Iph, Isd, Rs, n, Rsh]`, or `[Iph, Isd1, Isd2, Rs, n1, n2, Rsh]` for the DDM, in A, ohm and dimensionless units.
 `FEsToSuccess` is empty (NaN) when a run did not reach the success level.
 
+## Statistical analysis
+
+`analysis/statistics.py` recomputes the statistics reported in the paper from the CSV files in `results`:
+the mean RMSE reductions with their bootstrap 95% confidence intervals, the Wilcoxon rank-sum and signed-rank tests with the Holm correction,
+the Vargha-Delaney effect size, the success rates, the results of the independent seeds, the doubled budget and the ablation study,
+the fit metrics of the best solutions and the spread and correlation of the estimated parameters.
+
+```
+cd analysis
+python statistics.py
+```
+
+It needs Python 3 with numpy, pandas and scipy (the paper used SciPy 1.18) and writes `statistics.xlsx` next to the script.
+The bootstrap uses a fixed seed, so the intervals are reproduced exactly.
+
 ## Citation
 
 If you use this code, please cite:
