@@ -167,6 +167,23 @@ for p in PROBLEMS:
 tables['Parameter_spread'] = pd.DataFrame(rows)
 tables['Parameter_correlation'] = pd.DataFrame(corr)
 
+# Bootstrap intervals of the run-time reduction and of the success rates (seeds 1-30)
+rows = []
+for p in PROBLEMS:
+    d = main[main.Problem == p]
+    tx = d[d.Algorithm == 'DESMACKO'].sort_values('Seed').Time_s.to_numpy()
+    ty = d[d.Algorithm == 'MACKO'].sort_values('Seed').Time_s.to_numpy()
+    lo, hi = boot_reduction(tx, ty)
+    r = dict(Problem=p, Time_reduction_pct=100 * (ty.mean() - tx.mean()) / ty.mean(), Time_CI95_low=lo, Time_CI95_high=hi)
+    for alg in ['DESMACKO', 'MACKO']:
+        x = rmse(main, 'Algorithm', alg, p)
+        for lev in LEVELS:
+            idx = rng.integers(0, len(x), (N_BOOT, len(x)))
+            sr = 100 * (x[idx] <= BEST_KNOWN[p] * (1 + lev)).mean(1)
+            r[f'SR_{alg}_{100 * lev:g}pct_CI95'] = f'[{np.percentile(sr, 2.5):.1f}, {np.percentile(sr, 97.5):.1f}]'
+    rows.append(r)
+tables['Time_and_SR_intervals'] = pd.DataFrame(rows)
+
 with pd.ExcelWriter(HERE / 'statistics.xlsx') as w:
     for name, t in tables.items():
         t.to_excel(w, sheet_name=name, index=False)
