@@ -167,7 +167,13 @@ for p in PROBLEMS:
 tables['Parameter_spread'] = pd.DataFrame(rows)
 tables['Parameter_correlation'] = pd.DataFrame(corr)
 
-# Bootstrap intervals of the run-time reduction and of the success rates (seeds 1-30)
+# Bootstrap interval of the run-time reduction and exact (Clopper-Pearson) intervals of the success rates, seeds 1-30
+def clopper_pearson(k, n, alpha=0.05):
+    lo = 0.0 if k == 0 else stats.beta.ppf(alpha / 2, k, n - k + 1)
+    hi = 1.0 if k == n else stats.beta.ppf(1 - alpha / 2, k + 1, n - k)
+    return 100 * lo, 100 * hi
+
+
 rows = []
 for p in PROBLEMS:
     d = main[main.Problem == p]
@@ -178,9 +184,10 @@ for p in PROBLEMS:
     for alg in ['DESMACKO', 'MACKO']:
         x = rmse(main, 'Algorithm', alg, p)
         for lev in LEVELS:
-            idx = rng.integers(0, len(x), (N_BOOT, len(x)))
-            sr = 100 * (x[idx] <= BEST_KNOWN[p] * (1 + lev)).mean(1)
-            r[f'SR_{alg}_{100 * lev:g}pct_CI95'] = f'[{np.percentile(sr, 2.5):.1f}, {np.percentile(sr, 97.5):.1f}]'
+            k = int(np.sum(x <= BEST_KNOWN[p] * (1 + lev)))
+            lo, hi = clopper_pearson(k, len(x))
+            r[f'SR_{alg}_{100 * lev:g}pct'] = f'{k}/{len(x)}'
+            r[f'SR_{alg}_{100 * lev:g}pct_CI95'] = f'[{np.floor(10 * lo) / 10:.1f}, {np.ceil(10 * hi) / 10:.1f}]'
     rows.append(r)
 tables['Time_and_SR_intervals'] = pd.DataFrame(rows)
 

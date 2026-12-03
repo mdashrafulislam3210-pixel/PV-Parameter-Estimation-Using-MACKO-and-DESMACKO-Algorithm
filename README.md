@@ -84,7 +84,7 @@ Parameters are in the order `[Iph, Isd, Rs, n, Rsh]`, or `[Iph, Isd1, Isd2, Rs, 
 
 `analysis/statistics.py` recomputes the statistics reported in the paper from the CSV files in `results`:
 the mean RMSE reductions with their bootstrap 95% confidence intervals, the Wilcoxon rank-sum and signed-rank tests with the Holm correction,
-the Vargha-Delaney effect size, the success rates, the results of the independent seeds, the doubled budget and the ablation study,
+the Vargha-Delaney effect size, the success rates with their exact (Clopper-Pearson) intervals, the run-time reduction with its bootstrap interval, the results of the independent seeds, the doubled budget and the ablation study,
 the fit metrics of the best solutions and the spread and correlation of the estimated parameters.
 
 ```
@@ -93,7 +93,7 @@ python statistics.py
 ```
 
 It needs Python 3 with numpy, pandas and scipy (the paper used SciPy 1.18) and writes `statistics.xlsx` next to the script.
-The bootstrap uses a fixed seed, so the intervals are reproduced exactly.
+The bootstrap uses a fixed seed, so its intervals are reproduced exactly.
 
 ## Citation
 
